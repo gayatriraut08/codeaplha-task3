@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Management Tool</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f4f4;
+    margin:0;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+.container{
+    max-width:1000px;
+    margin:auto;
+}
+
+input, textarea, button, select{
+    padding:10px;
+    margin:5px;
+}
+
+.project-box{
+    background:white;
+    padding:15px;
+    margin-top:20px;
+    border-radius:10px;
+    box-shadow:0 0 5px gray;
+}
+
+.task{
+    background:#eef;
+    padding:10px;
+    margin-top:10px;
+    border-radius:8px;
+}
+
+.comment{
+    background:white;
+    padding:5px;
+    margin-top:5px;
+    border-left:3px solid blue;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Project Management Tool</h1>
+
+<input type="text" id="projectName" placeholder="Project Name">
+<button onclick="createProject()">Create Project</button>
+
+<div id="projects"></div>
+
+</div>
+
+<script>
+
+let projects = JSON.parse(localStorage.getItem("projects")) || [];
+
+function saveData(){
+    localStorage.setItem("projects", JSON.stringify(projects));
+}
+
+function createProject(){
+
+    let name = document.getElementById("projectName").value;
+
+    if(name==="") return;
+
+    projects.push({
+        name:name,
+        tasks:[]
+    });
+
+    document.getElementById("projectName").value="";
+
+    saveData();
+    displayProjects();
+}
+
+function addTask(projectIndex){
+
+    let title = prompt("Task Name");
+    let user = prompt("Assign User");
+
+    if(!title) return;
+
+    projects[projectIndex].tasks.push({
+        title:title,
+        user:user,
+        status:"Pending",
+        comments:[]
+    });
+
+    saveData();
+    displayProjects();
+}
+
+function addComment(projectIndex, taskIndex){
+
+    let comment = prompt("Enter Comment");
+
+    if(!comment) return;
+
+    projects[projectIndex]
+    .tasks[taskIndex]
+    .comments.push(comment);
+
+    saveData();
+    displayProjects();
+}
+
+function changeStatus(projectIndex, taskIndex){
+
+    let task = projects[projectIndex].tasks[taskIndex];
+
+    if(task.status==="Pending")
+        task.status="Completed";
+    else
+        task.status="Pending";
+
+    saveData();
+    displayProjects();
+}
+
+function displayProjects(){
+
+    let output="";
+
+    projects.forEach((project,pIndex)=>{
+
+        output += `
+        <div class="project-box">
+
+            <h2>${project.name}</h2>
+
+            <button onclick="addTask(${pIndex})">
+            Add Task
+            </button>
+        `;
+
+        project.tasks.forEach((task,tIndex)=>{
+
+            output += `
+            <div class="task">
+
+                <h3>${task.title}</h3>
+
+                <p>
+                Assigned To:
+                ${task.user}
+                </p>
+
+                <p>
+                Status:
+                <b>${task.status}</b>
+                </p>
+
+                <button onclick="changeStatus(${pIndex},${tIndex})">
+                Change Status
+                </button>
+
+                <button onclick="addComment(${pIndex},${tIndex})">
+                Comment
+                </button>
+
+                <div>
+            `;
+
+            task.comments.forEach(c=>{
+                output += `
+                <div class="comment">
+                ${c}
+                </div>`;
+            });
+
+            output += `
+                </div>
+            </div>
+            `;
+        });
+
+        output += `</div>`;
+    });
+
+    document.getElementById("projects").innerHTML = output;
+}
+
+displayProjects();
+
+</script>
+
+</body>
+</html>
